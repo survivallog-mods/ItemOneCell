@@ -1,0 +1,31 @@
+{
+  "contractSpec": 1,
+  "verifiedGamekb": "2026-12-30_27783103",
+  "hooks": [
+    {
+      "type": "GameCore.HotUpdate.Battle.Logic.ItemManager",
+      "member": "StartBattle",
+      "kind": "harmony",
+      "sig": "(GameSaveData)",
+      "why": "进档全表压平 Config_Item.Size 为 1x1 或按开关还原"
+    },
+    {
+      "type": "GameCore.HotUpdate.Battle.Logic.ItemManager",
+      "member": "AddItem",
+      "kind": "harmony",
+      "sig": "(long,int,int,int,int,Vector2Int,int,bool,float,float[],float[],int,int,bool,bool,bool,int,int,bool,int,Nullable<Vector2Int>,bool)",
+      "why": "按最长重载挂 Prefix 兜底压平晚注入物品并触发 5s 节流自愈"
+    }
+  ],
+  "tables": [
+    {
+      "table": "Config_Item",
+      "cols": ["ID", "Size", "ItemName_Local"],
+      "invariant": "将物品 Size[0..1] 改写为 1x1 并缓存原值供开关关闭时还原"
+    }
+  ],
+  "chains": [
+    "ItemManager.StartBattle Prefix -> ItemSizeTable.FlattenAll/RestoreAll -> Config_Item.Size[0..1]",
+    "ItemManager.AddItem(最长重载,含 itemConfigId) Prefix -> ItemSizeTable.FlattenRow 兜底压平与 5s 自愈重压"
+  ]
+}
